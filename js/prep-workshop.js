@@ -22,6 +22,8 @@ function saveState(state){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(st
 function toast(message){const node=$('prepToast');if(!node)return;node.textContent=message;node.classList.add('on');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('on'),2600)}
 function buildWorkbook(list){
  const encoder=new TextEncoder(),columns='ABCDEFGHIJK';
+ const CULINARY=['Кур бульон','Луковый суп','Голландский','Мусс пармезан','Грибной соус','Биск','Мусс грибной','Джем','Томатный ббк','Соус бургер','Д/м','Прованское масло','Нуазетт','Крем пончики','Масса творог','Пюре корнеплод','Паштет','Улитки','Начинка на блины','Лук мармелад'];
+ const MEAT=['Бавет стейк','Фарш гов','Фарш индейка','Куриное филе','Лосось','Креветки','Креветки панцирь','Краб','Тунец','Бавет Тт','Лосось Тт'];
  const crcTable=(()=>{const table=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;table[n]=c>>>0}return table})();
  const crc32=bytes=>{let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=crcTable[(c^bytes[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
  function zip(files){
@@ -36,12 +38,19 @@ function buildWorkbook(list){
   const centralSize=central.reduce((sum,item)=>sum+item.byteLength,0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,centralSize,true);end.setUint32(16,offset,true);
   return new Blob([...local,...central,end.buffer],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
  }
- const cells={},put=(col,row,value,style=0)=>{cells[columns[col]+row]={value,style,n:typeof value==='number'}};
+ const normalized=list.map(item=>({...item,name:item.name.trim(),key:item.name.trim().toLocaleLowerCase('ru-RU')})),cells={};
+ const put=(col,row,value,style=0)=>{cells[columns[col]+row]={value,style,n:typeof value==='number'}};
  put(0,1,'ЧЕК-ЛИСТ КУХНИ — ЗАГОТОВОЧНЫЙ ЦЕХ',1);put(0,2,'Дата:',2);put(1,2,today(),3);put(3,2,'Ответственный:',2);put(0,4,GROUPS[0],4);put(6,4,GROUPS[1],4);
  const headers=['Наименование заготовки','Ед.','Мин. остаток','Факт. остаток','Нужно сделать'];
  headers.forEach((value,index)=>{put(index,5,value,5);put(index+6,5,value,5)});
- const fill=(group,start)=>{let row=6;const grouped=new Map();list.filter(item=>item.group===group).forEach(item=>{const key=item.name.trim().toLocaleLowerCase('ru-RU'),entry=grouped.get(key)||{name:item.name.trim(),qty:0};entry.qty+=item.qty;grouped.set(key,entry)});for(const item of grouped.values()){put(start,row,item.name,3);put(start+1,row,'кг',6);put(start+2,row,null,7);put(start+3,row,null,7);put(start+4,row,item.qty,8);row++}return row};
- const last=Math.max(fill(GROUPS[0],0),fill(GROUPS[1],6),7)-1;let rows='';
+ const fill=(names,group,start)=>{
+  const items=names.map(name=>({name,qty:normalized.filter(item=>item.group===group&&item.key===name.toLocaleLowerCase('ru-RU')).reduce((sum,item)=>sum+item.qty,0)}));
+  normalized.filter(item=>item.group===group&&!names.some(name=>name.toLocaleLowerCase('ru-RU')===item.key)).forEach(item=>{const found=items.find(entry=>entry.name.toLocaleLowerCase('ru-RU')===item.key);if(found)found.qty+=item.qty;else items.push({name:item.name,qty:item.qty})});
+  let row=6;
+  for(const item of items){put(start,row,item.name,3);put(start+1,row,'кг',6);put(start+2,row,1,6);put(start+3,row,null,7);if(item.qty>0)put(start+4,row,item.qty,8);else put(start+4,row,null,7);row++}
+  return row;
+ };
+ const last=Math.max(fill(CULINARY,GROUPS[0],0),fill(MEAT,GROUPS[1],6),7)-1;let rows='';
  for(let row=1;row<=last;row++){let out='';for(let col=0;col<11;col++){const address=columns[col]+row,cell=cells[address];if(!cell)continue;out+=cell.value==null?`<c r="${address}" s="${cell.style}"/>`:cell.n?`<c r="${address}" s="${cell.style}"><v>${cell.value}</v></c>`:`<c r="${address}" s="${cell.style}" t="inlineStr"><is><t xml:space="preserve">${esc(cell.value)}</t></is></c>`}rows+=`<row r="${row}"${row===1?' ht="26" customHeight="1"':row===5?' ht="32" customHeight="1"':''}>${out}</row>`}
  const widths=[26,7,13,13,15,3,26,7,13,13,15].map((width,index)=>`<col min="${index+1}" max="${index+1}" width="${width}" customWidth="1"/>`).join('');
  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><cols>${widths}</cols><sheetData>${rows}</sheetData><mergeCells count="3"><mergeCell ref="A1:K1"/><mergeCell ref="A4:E4"/><mergeCell ref="G4:K4"/></mergeCells><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/></worksheet>`;
