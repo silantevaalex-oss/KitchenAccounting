@@ -57,7 +57,7 @@ export function createPrepWorkshopUI(){
  function render(){
   const date=$('prepToday'),count=$('prepCount'),sent=$('prepSent'),listNode=$('prepList'),share=$('prepShare'),clear=$('prepClear'),datalist=$('prepNameOptions');
   if(!date||!count||!sent||!listNode)return;
-  date.textContent=longDate();count.textContent=String(state.list.length);sent.textContent=state.sent?'Отправлено':'Не отправлено';sent.classList.toggle('is-sent',state.sent);
+  date.textContent=longDate();count.textContent=String(state.list.length);sent.textContent=state.sent?'Отправлено':'Не отправлено';sent.classList.toggle('is-sent',state.sent);sent.parentElement?.classList.toggle('is-sent',state.sent);
   listNode.innerHTML=state.list.length?state.list.map(item=>'<article class="prep-item"><div class="prep-item-name"><strong>'+esc(item.name)+'</strong><small>'+esc(item.group)+'</small></div><strong class="prep-item-qty">'+fmt(item.qty)+' кг</strong><button class="prep-remove" type="button" data-prep-remove="'+esc(item.id)+'" aria-label="Удалить '+esc(item.name)+'">×</button></article>').join(''):'<div class="empty">Список пока пуст. Добавь первую заготовку.</div>';
   if(datalist)datalist.innerHTML=Object.keys(state.names).sort((a,b)=>a.localeCompare(b,'ru')).map(name=>'<option value="'+esc(name)+'">').join('');
   if(share)share.disabled=!state.list.length||busy;if(clear)clear.hidden=!state.list.length;
@@ -72,7 +72,7 @@ export function createPrepWorkshopUI(){
   const existing=state.list.find(item=>item.group===state.group&&item.name.toLocaleLowerCase('ru-RU')===name.toLocaleLowerCase('ru-RU'));
   if(existing)existing.qty=Math.round((existing.qty+qty)*1000)/1000;
   else state.list.push({id:crypto.randomUUID(),name,qty,group:state.group});
-  state.names[name]=state.group;state.group=state.group;saveState(state);$('prepName').value='';$('prepQty').value='';render();$('prepName').focus();
+  state.names[name]=state.group;state.sent=false;saveState(state);$('prepName').value='';$('prepQty').value='';render();$('prepName').focus();
  }
  function textSummary(){
   let text='ЗАГОТОВОЧНЫЙ ЦЕХ\nДата: '+today()+'\n';
@@ -105,6 +105,7 @@ export function createPrepWorkshopUI(){
  document.querySelectorAll('[data-prep-qty]').forEach(button=>button.addEventListener('click',()=>{$('prepQty').value=button.dataset.prepQty}));
  setGroup(state.group);render();
  return{
+  render,
   exportState:()=>JSON.parse(JSON.stringify(state)),
   mergeBackup(source){
    if(!source||typeof source!=='object')return 0;
