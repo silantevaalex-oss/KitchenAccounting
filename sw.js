@@ -1,10 +1,10 @@
 const CACHE_PREFIX='kitchen-accounting-shell-';
-const CACHE=CACHE_PREFIX+'v5';
+const CACHE=CACHE_PREFIX+'v6';
 const LEGACY_CACHE_PATTERN=/^kitchen-accounting-v(?:130|131|132|133|134|135)$/;
 const NETWORK_TIMEOUT_MS=3500;
 const APP_SHELL=[
- './','./index.html','./styles.css?v=136','./app.js?v=139',
- './js/core.js','./js/reports.js','./js/storage.js','./js/sync-merge.js','./js/journal.js','./js/google-sheets.js','./js/tech-cards.js','./js/tech-card-ui.js','./js/google-api.js','./js/google-sync.js',
+ './','./index.html','./styles.css?v=137','./app.js?v=140',
+ './js/core.js','./js/reports.js','./js/storage.js','./js/sync-merge.js','./js/journal.js','./js/google-sheets.js','./js/tech-cards.js','./js/tech-card-ui.js','./js/prep-workshop.js','./js/google-api.js','./js/google-sync.js',
  './manifest.webmanifest','./icon.svg'
 ];
 
