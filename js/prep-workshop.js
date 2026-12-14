@@ -95,6 +95,7 @@ export function createPrepWorkshopUI(){
   finally{busy=false;render()}
  }
  $('prepAdd')?.addEventListener('click',addItem);
+ $('prepName')?.addEventListener('input',()=>{const value=$('prepName').value.trim().toLocaleLowerCase('ru-RU');const match=Object.keys(state.names).find(name=>name.toLocaleLowerCase('ru-RU')===value);if(match&&GROUPS.includes(state.names[match]))setGroup(state.names[match])});
  $('prepName')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();$('prepQty').focus()}});
  $('prepQty')?.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();addItem()}});
  $('prepGroup')?.addEventListener('change',event=>{setGroup(event.target.value);saveState(state)});
@@ -109,11 +110,11 @@ export function createPrepWorkshopUI(){
   exportState:()=>JSON.parse(JSON.stringify(state)),
   mergeBackup(source){
    if(!source||typeof source!=='object')return 0;
-   const byId=new Map(state.list.map((item,index)=>[String(item.id),index]));let added=0;
-   if(Array.isArray(source.list))for(const item of source.list){if(!item||typeof item.name!=='string'||!(number(item.qty)>0))continue;const normalized={id:String(item.id||crypto.randomUUID()),name:item.name.trim(),qty:number(item.qty),group:GROUPS.includes(item.group)?item.group:GROUPS[0]};if(byId.has(normalized.id)){const index=byId.get(normalized.id);state.list[index]=normalized}else{byId.set(normalized.id,state.list.length);state.list.push(normalized);added++}}
-   if(source.names&&typeof source.names==='object')state.names={...state.names,...source.names};
-   if(GROUPS.includes(source.group))state.group=source.group;
-   if(added||Object.keys(source.names||{}).length){state.sent=false;saveState(state);setGroup(state.group);render()}
+   const byId=new Set(state.list.map(item=>String(item.id)));let added=0,changed=false;
+   if(Array.isArray(source.list))for(const item of source.list){if(!item||typeof item.name!=='string'||!(number(item.qty)>0))continue;const normalized={id:String(item.id||crypto.randomUUID()),name:item.name.trim(),qty:number(item.qty),group:GROUPS.includes(item.group)?item.group:GROUPS[0]};if(byId.has(normalized.id))continue;byId.add(normalized.id);state.list.push(normalized);added++;changed=true}
+   if(source.names&&typeof source.names==='object'){const validNames=Object.fromEntries(Object.entries(source.names).filter(([name,group])=>name.trim()&&GROUPS.includes(group)));if(Object.keys(validNames).length){state.names={...state.names,...validNames};changed=true}}
+   if(GROUPS.includes(source.group)&&state.group!==source.group){state.group=source.group;changed=true}
+   if(changed){state.sent=false;saveState(state);setGroup(state.group);render()}
    return added;
   }
  };
