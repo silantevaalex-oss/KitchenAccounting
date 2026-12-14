@@ -951,7 +951,7 @@ button.primary:active,.primary:active{
 .prep-status-row{display:flex;align-items:center;gap:14px;margin-top:13px;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
 .prep-status-row>span:first-child{display:flex;align-items:center;gap:6px;flex:1}
 .prep-status-dot{width:7px;height:7px;border-radius:50%;background:#c5a02a}
-#prepSent.is-sent+.prep-status-dot{background:var(--good)}
+.prep-status-row>span:first-child.is-sent .prep-status-dot{background:var(--good)}
 .prep-status-row #prepCount{font-weight:700;color:var(--ink)}
 .prep-form .section-head,.prep-list-panel .section-head{margin-bottom:12px}
 .prep-quantity{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:9px}
