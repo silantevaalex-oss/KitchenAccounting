@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#f4f4f1"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Учёт кухни">
 <link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.svg">
 <title>Учёт кухни</title>
-<link rel="stylesheet" href="./styles.css?v=137">
+<link rel="stylesheet" href="./styles.css?v=138">
 </head><body>
 <header><div class="header-row"><h1>Учёт кухни</h1><button id="headerGoogleSync" type="button" aria-label="Синхронизировать с Google" title="Синхронизировать с Google"><span class="sync-icons" aria-hidden="true"><svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5"/><path d="M4.9 9A7.5 7.5 0 0 1 18.7 6L20 12M4 17v-5h5"/><path d="M19.1 15A7.5 7.5 0 0 1 5.3 18L4 12"/></svg></span><span>Google</span></button></div><p>Учёт производства</p><p id="headerGoogleStatus" aria-live="polite" style="margin-top:5px;font-size:12px"></p></header>
 <main>
@@ -25,6 +25,10 @@
  <div class="prep-overview-head"><div><span class="home-eyebrow">ЗАГОТОВОЧНЫЙ ЦЕХ</span><h2 id="prepToday"></h2></div><div class="prep-total"><span>Всего</span><strong id="prepTotal">0 кг</strong></div></div>
  <div class="prep-status-row"><span><span class="prep-status-dot"></span><span id="prepSent">Не отправлено</span></span><span id="prepCount">0</span><span id="prepDateLabel"></span></div>
 </div>
+<div class="panel prep-list-panel">
+ <div class="section-head"><h2>Список на сегодня</h2><button class="secondary compact-btn" id="prepClear" type="button" hidden>Очистить</button></div>
+ <div id="prepList"></div>
+</div>
 <div class="panel prep-form">
  <div class="section-head"><h2>Добавить заготовку</h2></div>
  <div class="field"><label for="prepName">Название</label><input id="prepName" list="prepNameOptions" placeholder="Например, котлеты" autocomplete="off"><datalist id="prepNameOptions"></datalist></div>
@@ -32,10 +36,6 @@
  <div class="field"><label for="prepQty">Количество, кг</label><div class="prep-quantity"><button type="button" data-prep-step="-0.5" aria-label="Уменьшить на 0,5 кг">−</button><input id="prepQty" type="number" min="0" step="0.1" inputmode="decimal" placeholder="0,0"><button type="button" data-prep-step="0.5" aria-label="Увеличить на 0,5 кг">+</button></div></div>
  <div class="prep-chips"><button type="button" data-prep-qty="0.5">0,5</button><button type="button" data-prep-qty="1">1</button><button type="button" data-prep-qty="2">2</button><button type="button" data-prep-qty="3">3</button><button type="button" data-prep-qty="5">5</button><button type="button" data-prep-qty="10">10</button></div>
  <button class="primary" id="prepAdd" type="button">Добавить в список</button>
-</div>
-<div class="panel prep-list-panel">
- <div class="section-head"><h2>Список на сегодня</h2><button class="secondary compact-btn" id="prepClear" type="button" hidden>Очистить</button></div>
- <div id="prepList"></div>
 </div>
 <div class="prep-share-panel">
  <button class="primary" id="prepShare" type="button" disabled><span>Поделиться списком</span><small>Excel-файл и текст для Telegram</small></button>
@@ -48,4 +48,4 @@
 </main>
 <dialog id="syncConflictDialog" class="sync-conflict-dialog" aria-labelledby="syncConflictTitle"><div class="sync-conflict-content"><h2 id="syncConflictTitle">Конфликт записи</h2><p id="syncConflictDetails"></p><p class="note">Эта запись была изменена без совпадающей версии. Выбери, какую версию сохранить. Остальные записи не затрагиваются.</p><div class="sync-conflict-actions"><button id="syncConflictCloud" class="secondary" type="button">Взять из таблицы</button><button id="syncConflictLocal" class="primary" type="button">Оставить моё</button></div></div></dialog>
 
-<script type="module" src="./app.js?v=140"></script></body></html>
+<script type="module" src="./app.js?v=141"></script></body></html>
